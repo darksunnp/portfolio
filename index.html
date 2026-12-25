@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aayush, AI researcher and builder</title>
+<meta name="description" content="Student from Kathmandu working on machine learning research, Nepali-language AI and the occasional radar gun.">
+<meta name="theme-color" content="#f6f2e9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6f2e9'/%3E%3Cpath d='M16 28 8.5 13 12 4h8l3.500 9z' fill='%231b2560'/%3E%3Cpath d='M16 27V14' stroke='%23f6f2e9' stroke-width='1.500'/%3E%3Ccircle cx='16' cy='13' r='2' fill='%23f6f2e9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<style>
+:root {
+  /* paper, ink, text */
+  --color-paper: #f6f2e9; --color-dot: #d8d0bf; --color-print: #fffdf8; --color-tape: #e6dab4;
+  --color-ink: #1b2560; --color-ink-now: #1b2560; --color-text: #16161a; --color-muted: #6c675d; --color-accent: #ff5a36; --color-wax-shade: #5f0a10; --color-wax-light: #e9857c;
+  --color-rule: color-mix(in srgb, var(--color-ink) 24%, transparent); --color-focus: #2343c4;
+  --color-plate: #f3ecdc; --color-line-mid: #6d718f; --color-line-low: #aeacb4;   /* the hail drawing */
+  /* type */
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --font-body: "Satoshi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* spacing, a 4px scale */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px; --s-30: 120px; --s-36: 144px;
+  --gutter: 64px; --gap-section: 160px; --content: 1120px;
+  /* motion */
+  --ease: cubic-bezier(.22, 1, .36, 1); --fast: 160ms; --slow: 520ms;
+  /* the pen's length on screen, and the room kept free at the right of cards and long text so it stays in view beside them */
+  --pen: 240px; --rail: max(0px, calc(114px - max(var(--gutter), (100vw - var(--content)) / 2)));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: hidden; overflow-x: clip; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; scrollbar-color: var(--color-muted) var(--color-paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { position: relative; margin: 0; color: var(--color-text); font: 400 17px/1.6 var(--font-body); -webkit-font-smoothing: antialiased;
+  background: var(--color-paper) radial-gradient(circle at 1px 1px, var(--color-dot) 1px, transparent 1.4px) 0 0 / 26px 26px; }
+h1, h2, h3, p, ol { margin: 0; padding: 0; }
+h1, h2, h3 { min-width: 0; font-weight: 400; font-synthesis: none; overflow-wrap: break-word; text-wrap: balance; }
+p { text-wrap: pretty; }
+ol { list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+::selection { background: color-mix(in srgb, var(--color-ink) 18%, transparent); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
+.wrap { width: min(var(--content), 100% - 2 * var(--gutter)); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: var(--s-4); top: var(--s-4); z-index: 400; padding: var(--s-3) var(--s-5); border-radius: 999px; background: var(--color-text); color: var(--color-print); transform: translateY(-200%); }
+.skip:focus-visible { transform: none; }
+
+/* the paper's grain, over everything but the pen */
+.grain { position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: .3; mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .31 0 0 0 0 .22 1.400 0 0 0 -.66'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--s-6); border: 1.5px solid var(--color-text); border-radius: 999px; background: var(--color-text); color: var(--color-print);
+  font: 500 16px/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease); }
+.btn:hover { background: var(--color-ink); border-color: var(--color-ink); }
+.btn:active { transform: scale(.975); }
+.btn:focus-visible { border-radius: 999px; }
+.btn.ghost { background: transparent; color: var(--color-text); }
+.btn.ghost:hover { background: transparent; border-color: var(--color-ink); color: var(--color-ink); }
+.btn.small { min-height: 40px; padding: 0 var(--s-5); font-size: 15px; }
+.btn.big { min-height: 64px; padding: 0 var(--s-10); font-size: 20px; }
+
+/* nav */
+.nav { position: fixed; inset: 0 0 auto; z-index: 300; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 72px; padding: 0 max(var(--s-6), calc(50% - 640px)); }
+.nav::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--color-paper) 80%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); opacity: 0; transition: opacity 240ms var(--ease); }
+.nav.scrolled::before { opacity: 1; }
+.logo { justify-self: start; font: italic 400 30px/1 var(--font-display); text-decoration: none; }
+.links { display: flex; gap: var(--s-8); }
+.links a { position: relative; padding: var(--s-3) 0; font-size: 15px; font-weight: 500; text-decoration: none; }
+.links a::after { content: ""; position: absolute; inset: auto -4px 6px; height: 6px; transform: scaleX(0); transform-origin: left; transition: transform 320ms var(--ease); background: var(--color-ink);
+  -webkit-mask: var(--squiggle) center / 100% 100% no-repeat; mask: var(--squiggle) center / 100% 100% no-repeat;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4C12 1.500 22 1.500 31 3S50 4.500 59 2' fill='none' stroke='%23000' stroke-width='1.800' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.links a:hover::after, .links a:focus-visible::after { transform: none; }
+.nav .btn { justify-self: end; }
+
+/* what the pen writes */
+.written { color: var(--color-ink); }
+.w { position: relative; display: inline-block; white-space: nowrap; }
+.c { display: inline-block; }
+.js .c { opacity: 0; filter: blur(1.5px); transform: translateY(3px); transition: opacity 180ms var(--ease), filter 180ms var(--ease), transform 180ms var(--ease); }
+.js .c.on { opacity: 1; filter: none; transform: none; }
+.js .fade { opacity: 0; transform: translateY(8px); transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+.js .fade.on { opacity: 1; transform: none; }
+.js .later { opacity: 0; transition: opacity 700ms var(--ease); transition-delay: calc(var(--i, 0) * 140ms); }
+.js.ready .later { opacity: 1; }
+.js:not(.ready) .later { pointer-events: none; }
+#sheet { position: absolute; left: 0; top: 0; z-index: 10; pointer-events: none; }
+#sheet path { fill: none; stroke: var(--color-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the pen. Its box has no size and sits on the nib's tip, so moving the box moves the tip */
+.desk { position: absolute; inset: 0; z-index: 200; overflow: hidden; overflow: clip; pointer-events: none; }
+#pen { position: absolute; left: 0; top: 0; z-index: 1; width: 0; height: 0; will-change: transform; }
+#pen img { position: absolute; max-width: none; will-change: transform; }
+.lip { position: absolute; z-index: 2; }
+.lip .glass { clip-path: inset(var(--waterline) 0 0 0); }
+.rings { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rings ellipse { fill: none; stroke: var(--color-print); stroke-width: 5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.drop { position: absolute; z-index: 2; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; background: var(--color-ink-now); opacity: 0; }
+
+/* hero */
+.hero { position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; min-height: 100svh; padding: 88px var(--gutter) var(--s-8); --word: min(880px, 92vw, 118svh); }
+#doodle { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero.follow { cursor: none; }
+.hero-in { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; pointer-events: none; }
+.hero-in > * { pointer-events: auto; }
+.hi { font: 600 36px/1.1 var(--font-hand); transform: rotate(-2deg); }
+#word { display: block; width: var(--word); aspect-ratio: 760 / 300; margin-top: calc(var(--word) * -.022); pointer-events: none; }
+#headline { width: fit-content; margin-top: var(--s-5); font: 400 clamp(30px, 3.55vw, 50px)/1.08 var(--font-display); letter-spacing: -.01em; }
+#subline { width: fit-content; max-width: 34em; text-wrap: balance; margin-top: var(--s-4); color: var(--color-muted); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); margin-top: var(--s-8); }
+.hint { position: relative; padding-top: var(--s-4); color: var(--color-muted); font: 500 22px/1.2 var(--font-hand); text-align: center; }
+.hint .coarse { display: none; }
+.bottle { position: absolute; right: clamp(24px, 6vw, 96px); bottom: var(--s-16); width: 92px; padding: 0; border: 0; background: none; cursor: pointer; }
+.glass { position: relative; isolation: isolate; aspect-ratio: 485 / 600; }
+.glass img { width: 100%; height: 100%; }
+.glass::after { content: ""; position: absolute; inset: 0; background: var(--color-ink-now); opacity: .82; mix-blend-mode: screen; transition: background-color 500ms var(--ease); -webkit-mask: var(--inkmask) 0 0 / 100% 100%; mask: var(--inkmask) 0 0 / 100% 100%; --inkmask: url("data:image/webp;base64,UklGRgYJAABXRUJQVlA4WAoAAAAQAAAAwQAA7wAAQUxQSFsIAAARf6AgbQMWT8HrIiJUWIBs44YlatsUuXX+bsG6x4Kb5Uhmr8RSOKIwieGyZIbLglgQNEM4Zi/YHvsyCh1OBCOvSJrunuUFqbvXSTT1n9NQXV1VYYroPwS3jRxJctWGvp2egKvQ/QT4f6AqWuOjtCGvtLWtrbGhYZ1LvL6hra2toqi1olz1KFuriEM7UODzU0cG3tON24PbB76guLT2j+nG5OHxW7cKYgBa7y5VHJ/7VhYAxA+cGdcJTu+sqO/fsSYGWqz5hk7QNm7N7W7LA6g9nS2O79eAdxunxyxEc3dFw7bTicGBz7c29iVuWgSdqbOJud1ZoP2gUNz3a9mg9bb3zxDXzw0eujln2Lad1JPzk2fG5yzE5JHZZJcCTVXCKNmpQO3s0bGM61OJOctGRIegd5w5OeHZ9JnUwkaItynC/rIRSq8lx123DcNGnxYs9Ms2LHQtYV3IgjpV2Ese/ExPWujYNsHg/RAM0dSc/QmIizzwI8d1k2AEOUnrogoCddk71rYRI5lhbhSI9iDgEc16TOTLWwSdyI5of0UkTcvIQ9MFItGuEg44X1ZApEoWOeDGn1i9wDrk2K78YxtBMNrPLGZLzhtebvySAqIVv5pBRpnzEzqmu1UQr9J3mc1O6ub+PAAZ7LrFnp661sjSERxIETaf6lRBFmlbxyyW4XOfVwDksbIDsxah/8K83elrYmT6UNc3Nm/Z/rOZ8+c61ikgnbTS+v6Bm4lE4uzAjoo8BeSUFiv2FFPgXx3SYorvOFGXHKNKYS7+h6sBil7cqYrwHxzuOHSYpgLWq/u9faGy/lTKfIQ/saZl27Spekxh+lT80io6k143/VUBS6R3QxP9q1lMdT+hB69uVOHfV4W3belNLPwOKdqnCOhtwzWisvSPlCaUK741Q/wDZOBuIQPPB4p+OoV3sgMo0U/SMlYD8AJbuzDM8Bb/g+W/55sZZ7Of2iolqvcukRMqa1uYZgmBuoMrvis6u4wnVN91vz0VsZ8oemkJ0az5KWtjS2/GtcDHvhRx2f0OSW/0XceHaB6NMKjVXdPR1cvMrfk+hdpNqLRHjemNTas4ompewCM6L3fkKYyVtW/WwmiiLrk+l+oOWsus/nKW9sD9aU8+wNOr/r6F4YNW1vfeCkbVnSwKT2VovW1La7Xv3/HEH/eo7ld/Z3duZ2NxLBZMR0XFrQfHLIKRuZtNOyHBhY0AtJCIP0DHcm+25GGwPUp6mwvlruq3DZxK6BbyUDqXDp5YBxQFImrhi3WndNrK2U7OezJsGznJ2RRC+lg+PRYfoGe72k6lCIoTZVWqve1dvDOUF/Lms/3bTs1Z4niccuQyQcdAZ48a/obm/m2HZi3xfDNjk/QMYrpLCX9D8+iOQ+PC7JOUl1WC6TlEXKihWTw4+9SRw+M6EcMWyhr2L4ho+5aSG6hL5+DzMicT47otAudjlHvwwpj4F8PrgxT30BYjtqEbIj6mcym8T8E5Hpj8c4MVfTPUm2F64ZpB7lGeJ2Xy542hhgNLBIXqVZXCb+kPtEv1tw/pocaDKbGcVChcQqrcfOsP+vRQwy/E2iiN7xKkarpa8e/wpHc3HFwWyeNALRNI18sbAjs85lCjb+ksML5pEY4hulAQ2OFJH2s/KG4yZzM14f059JqGvfO9sOIV6p0Hxy1RULsZzd+whZwvuA22cO7w2IqYwXQO0HSf4aq8yWsX/YU6Ma5bIj7cyaLyWwxRMN/2+I/2Sqhu8SdkH/cSMuiVDd5QJpCgTMOwicDwA/gJ00VfyHcn/AO1FRAZfgDPM+EMZQE0LaHg8KPVUrZ/P68LfHHFQ2CZCyl1LBN8UQHtZ76dPFFlLkqEI1L2SuP+VZ+gMscW4eG5KhCFospctAhHWmHt+chFUHyHRDiz7VZB+75OHCKizIXwJlIVXvbifcuOzZ99LgwRzjh5ta91IkLKXGiEs+tld4JSEZN/1YO5ljIVpdI/EjEJhLmWshWl5hkiIIGEpZBosVqjeDZHBCYQ8BaBzKK0ynUti4R3AomYQpi6D61nWWACAS2YQiJkEl8TyJXwfap7GNV8C/inVzk3xBFyFHPJ8G31cewElFDexMiargKAJo7nOxnOJYyul9e7b1cy/FIghPITwiGizrv2kwzPFMiWBCNPnh9/h4jKUABPEeRhew6scM5QYf0Mn7RgoUBKVpkR2cvwy7JC1wxhDZP0aB+yI7Ab45fGhXVj8pPFwPvSA/ck4478XFSk5+RfJW9KxigLlyTjcfhr5LtELr4KwL+UCumIOfX1IreQWEqpdFVC8krn5AJIXunSOSxoH0iYY7n29aL2qMLbbtkzFMAl2eJb9hSyBUDyCE8XAkgegHdz2Ij/SbIEInkApn1IXazvZDHyvYw830cURuJ/kIbzG4BVT6/KcvQGhRnt95Kwl90Bns/I8V4IEYg/lAL6MZJ2fY9BJC4RGWb+RDSeXpbAj2dFwbcHIpzp9RBRJe+KHjK/pEQFahcFe5cK0dWzIo/LmEbSu7k4wE9sg4jyoTzgw1vT22fEmDPMy+F3j8aaF4X4UD7woiffHV8SEdj8HDRvvJe/XVgPPOWzZc68vAGAu/1ghW9iqlZAgP0sw/OEXxThADy3Tp09KohR6R8It9nzQJSaFjnxynoQpx4+k6drIIiYCfj+SNYJLuSBWNUuRY+8jSBaL65EHfuyIhzt7YhDJ7JAvEoXI7GwEWTQC6tRxroVKdDeITzGZJ1wmlIbZJ0wTWvuJJ3QGVZBHpX+kcleLgCZ1LzEWDylUm8qPPK+KJmD9uISYXDZrPe9leAHx7hNdZkm6zudIt6nqaPt6/wu32BRy3XdmD9WuUYBeVXUuq0xD/7/nAAAVlA4IIQAAACwDQCdASrCAPAAPrVaqlCnJSOioCgA4BaJaW7hdrEbQAnsA99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyG8AAP7/mWVGAAAAAAAAAAA="); }
+.bottle .glass, .lip { transform: rotate(5deg); }
+.bottle .glass { filter: drop-shadow(5px 9px 7px color-mix(in srgb, var(--color-text) 26%, transparent)); }
+#mouth { position: absolute; width: 0; height: 0; }
+.note { position: absolute; right: calc(100% + 4px); top: -22px; display: flex; flex-direction: column; align-items: flex-end; color: var(--color-ink); font: 600 25px/1 var(--font-hand); white-space: nowrap; transform: rotate(-7deg); }
+.note svg { width: 34px; height: 24px; margin: 2px -8px 0 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#clear { position: absolute; right: calc(clamp(24px, 6vw, 96px) + 124px); bottom: var(--s-8); padding: var(--s-2) var(--s-3); border: 0; background: none; color: var(--color-ink); font: 600 24px/1 var(--font-hand); cursor: pointer; }
+#clear:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* without JavaScript there is no pen, so the parts that need one step aside */
+html:not(.js) :is(#word, .bottle, .hint) { display: none; }
+
+/* sections */
+.section { padding-top: var(--gap-section); scroll-margin-top: -96px; }   /* a link to a section lands with its heading just under the nav */
+.kicker { color: var(--color-muted); font-size: 13px; font-weight: 500; line-height: 1.4; letter-spacing: .09em; text-transform: uppercase; }
+h2 { margin-top: var(--s-4); font: 600 clamp(46px, 5.6vw, 80px)/1.04 var(--font-hand); text-wrap: wrap; }
+
+#about h2 { max-width: 11.2em; }
+.about-body { width: 56%; max-width: 620px; margin: var(--s-10) 0 0 auto; font-size: 20px; }
+.pills { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-8); padding: 0; list-style: none; }
+.pills li { padding: var(--s-1) var(--s-4); border: 1.5px solid var(--color-rule); border-radius: 999px; background: color-mix(in srgb, var(--color-paper) 70%, transparent); font-size: 15px; font-weight: 500; line-height: 28px; }
+
+.steps { display: grid; gap: var(--s-36); margin-top: var(--s-20); }
+.step { display: grid; grid-template-columns: 132px minmax(0, 1fr) 140px; gap: 0 var(--s-8); align-items: center; width: min(548px, 100%); }
+.step:nth-child(even) { justify-self: end; }
+.num { color: var(--color-ink); font: 400 116px/1 var(--font-display); font-variant-numeric: tabular-nums; text-align: center; }
+.step h3 { font: 600 46px/1.05 var(--font-hand); }
+.step p { margin-top: var(--s-1); color: var(--color-muted); }
+.icon { width: 140px; height: 120px; }
+
+/* projects: prints taped to the page */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 104px var(--s-16); margin: var(--s-30) var(--rail) 0 0; }
+.print { position: relative; display: block; padding: var(--s-3) var(--s-3) var(--s-5); border-radius: 3px; background: var(--color-print); color: inherit; text-decoration: none; transform: rotate(var(--r));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 12%, transparent), 0 22px 34px -20px color-mix(in srgb, var(--color-ink) 38%, transparent); transition: transform 420ms var(--ease), opacity 420ms var(--ease); }
+.card:nth-child(4n + 1) { --r: -1.6deg; } .card:nth-child(4n + 2) { --r: 1.2deg; } .card:nth-child(4n + 3) { --r: -.6deg; } .card:nth-child(4n) { --r: 1.5deg; }
+.js .card .print { opacity: 0; transform: translateY(28px) rotate(calc(var(--r) * 2.4)); }
+.js .card.on .print { opacity: 1; transform: rotate(var(--r)); }
+@media (hover: hover) { .card .print:hover, .js .card.on .print:hover { transform: translateY(-6px); } }
+.print:focus-visible { border-radius: 3px; }
+.tape { position: absolute; left: 50%; top: -15px; z-index: 2; width: 112px; height: 30px; margin-left: -56px; transform: rotate(-2.5deg); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-print) 46%, transparent) 12%, transparent 24% 78%, color-mix(in srgb, var(--color-print) 40%, transparent) 90%, transparent), color-mix(in srgb, var(--color-tape) 78%, transparent);
+  clip-path: polygon(0 0, 2.5% 12%, 0 24%, 2.5% 37%, 0 50%, 2.5% 63%, 0 76%, 2.5% 88%, 0 100%, 100% 100%, 97.5% 88%, 100% 76%, 97.5% 63%, 100% 50%, 97.5% 37%, 100% 24%, 97.5% 12%, 100% 0); }
+.card:nth-child(even) .tape { transform: rotate(3deg); }
+.photo { position: relative; aspect-ratio: 16 / 10; background: var(--color-paper); }
+.photo > img { width: 100%; height: 100%; object-fit: cover; }
+.second { position: absolute; right: -18px; bottom: -40px; width: 35%; padding: var(--s-2); border-radius: 2px; background: var(--color-print); transform: rotate(5deg); box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 16%, transparent), 0 12px 20px -10px color-mix(in srgb, var(--color-ink) 42%, transparent); }
+.second img { width: 100%; height: auto; }
+.hail { position: absolute; left: 8.333%; top: -6.667%; width: 83.333%; fill: var(--color-plate); stroke: var(--color-ink); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.hail path { transition: stroke 200ms var(--ease); } .hail .low { fill: none; stroke: var(--color-line-low); } .hail .mid { fill: none; stroke: var(--color-line-mid); } .hail .trail { stroke-dasharray: 1 2.8; } .hail .bright { stroke: var(--color-accent); }
+.photo.live { overflow: hidden; background: var(--color-plate); }
+.photo.live > img { visibility: hidden; }
+.card h3 { margin-top: var(--s-4); padding-left: var(--s-1); color: var(--color-ink); font: 600 36px/1 var(--font-hand); }
+.card p { margin-top: var(--s-2); padding-left: var(--s-1); color: var(--color-muted); font-size: 15px; line-height: 1.5; }
+.demo { position: absolute; left: var(--s-3); top: var(--s-3); padding: var(--s-1) var(--s-3); border-radius: 999px; background: var(--color-print); font-size: 13px; line-height: 1.4; font-weight: 500; }
+
+/* contact */
+.contact { padding-bottom: 136px; text-align: center; }
+.contact h2 { max-width: 14em; margin-inline: auto; }
+.say { position: relative; display: inline-block; margin-top: 184px; }
+.heart { position: absolute; right: calc(100% + 64px); top: 6px; width: 48px; height: 46px; }
+.seal { position: absolute; right: calc(100% + 132px); top: -26px; width: 116px; height: 116px; background: url("assets/props/seal.png") center / contain no-repeat; transform: rotate(-14deg); filter: drop-shadow(2px 5px 5px color-mix(in srgb, var(--color-text) 34%, transparent)); }
+.seal::after { content: attr(data-mark); position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 8%; color: color-mix(in srgb, var(--color-wax-shade) 78%, transparent); font: italic 400 58px/1 var(--font-display); text-shadow: 0 1px 0 color-mix(in srgb, var(--color-wax-light) 55%, transparent), 0 -1px 1px color-mix(in srgb, var(--color-wax-shade) 60%, transparent); }
+.js .seal { opacity: 0; }
+.js .seal.on { opacity: 1; animation: press 460ms cubic-bezier(.3, .7, .3, 1); }
+@keyframes press { 0% { opacity: 0; transform: rotate(-20deg) scale(1.3); } 55% { opacity: 1; transform: rotate(-14deg) scale(.965); } 78% { transform: rotate(-14deg) scale(1.02); } 100% { transform: rotate(-14deg); } }
+.reach { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2) var(--s-10); margin-top: 72px; color: var(--color-ink); font: 600 32px/1.2 var(--font-hand); }
+.reach a { padding: var(--s-1) 0; text-decoration-thickness: 1.5px; text-decoration-color: var(--color-rule); text-underline-offset: 6px; transition: text-decoration-color var(--fast) var(--ease); }
+.reach a:hover { text-decoration-color: currentColor; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-8); padding: var(--s-6) 0 var(--s-8); border-top: 1px solid var(--color-rule); color: var(--color-muted); font-size: 14px; }
+.foot a { text-underline-offset: 4px; text-decoration-color: var(--color-rule); }
+.foot a:hover { color: var(--color-ink); text-decoration-color: currentColor; }
+
+/* short laptop windows, tablets, phones */
+@media (max-height: 720px) and (min-width: 700px) { .hero { --word: min(880px, 92vw, 98svh); padding-top: 76px; } #headline { margin-top: var(--s-3); } .actions { margin-top: var(--s-5); } }
+@media (max-width: 1099px) { :root { --pen: 190px; --gutter: 48px; --gap-section: 144px; --rail: 46px; } .say { margin-top: 152px; } .bottle { bottom: 72px; right: var(--s-8); width: 80px; } }
+@media (max-width: 1359px) { .second { right: -10px; } }
+@media (max-width: 899px) { .about-body { width: auto; max-width: 620px; margin: var(--s-10) var(--rail) 0 0; } .cards { gap: 96px var(--s-10); } }
+@media (pointer: coarse) { .hint .coarse { display: inline; } .hint .fine { display: none; } }
+@media (max-width: 699px) {
+  :root { --pen: 150px; --gutter: 24px; --gap-section: 112px; --rail: 42px; }
+  .links { display: none; } .nav { grid-template-columns: 1fr auto; height: 64px; }
+  .hero { padding-top: 72px; } .hi { margin-left: 44px; font-size: 32px; } #subline { font-size: 16px; }
+  .hero-in { padding-bottom: 104px; }
+  .bottle { right: var(--s-6); bottom: 76px; width: 64px; } .note { font-size: 22px; top: -8px; } #clear { right: var(--s-4); }
+  .about-body { font-size: 18px; }
+  .steps { gap: var(--s-20); margin-top: var(--s-16); }
+  .step { grid-template-columns: minmax(0, 1fr); justify-items: start; width: 100%; } .step:nth-child(even) { justify-self: start; }
+  .num { width: 104px; font-size: 100px; } .step h3 { margin-top: var(--s-5); } .icon { margin-top: var(--s-5); }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 88px; margin-top: var(--s-20); }
+  .second { bottom: -8px; width: 30%; padding: var(--s-1); } .card h3 { font-size: 32px; }
+  .say { margin-top: 104px; } .btn.big { padding: 0 var(--s-8); font-size: 18px; min-height: 60px; }
+  .heart { right: auto; left: calc(50% + 32px); top: calc(100% + 56px); } .seal { right: auto; left: calc(50% - 84px); top: calc(100% + 40px); width: 88px; height: 88px; } .seal::after { font-size: 44px; }
+  .reach { margin-top: 168px; font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }
+/* while the script measures the page, nothing may be mid-move */
+.measuring *, .measuring *::before, .measuring *::after { transition: none !important; animation: none !important; }
+.measuring .c, .measuring .fade, .measuring .hi, .measuring .print { transform: none !important; }
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav later" id="nav">
+  <a class="logo" id="logo" href="#top">aayush</a>
+  <nav class="links" aria-label="Sections"><a href="#about">About</a><a href="#process">Process</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+  <a class="btn small" href="#contact">Let’s talk<span aria-hidden="true">&nbsp;↗&#xFE0E;</span></a>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero" aria-labelledby="headline">
+    <canvas id="doodle" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <p class="hi written" id="hi">hi, i’m aayush</p>
+      <canvas id="word" role="img" aria-label="portfolio, handwritten"></canvas>
+      <h1 class="later" id="headline" style="--i:1">I build AI for the places it usually <em>skips</em>.</h1>
+      <p class="later" id="subline" style="--i:2">Student from Kathmandu working on machine learning research, Nepali-language AI and the occasional radar gun.</p>
+      <div class="actions later" style="--i:3"><a class="btn" href="#work">See my work</a><a class="btn ghost" href="#contact">Let’s talk<span aria-hidden="true">&nbsp;↗&#xFE0E;</span></a></div>
+    </div>
+    <p class="hint later" style="--i:4"><span class="fine">psst… draw anywhere up here, then scroll. the pen keeps going ✎</span><span class="coarse">scroll down. the pen keeps writing ✎</span></p>
+    <button class="bottle later" id="bottle" type="button" style="--i:4">
+      <span class="note" aria-hidden="true">dip me<svg viewBox="0 0 34 24"><path d="M3 3C6 15 16 20 30 17M23 11l8 6-8 5"/></svg></span>
+      <span class="glass" style="display:block"><img src="assets/props/bottle.png" width="485" height="600" alt=""><i id="mouth"></i></span>
+    </button>
+    <button id="clear" type="button" hidden>clear ✕</button>
+  </section>
+
+  <section class="section" id="about"><div class="wrap">
+    <p class="kicker fade">About me</p>
+    <h2 class="written">Part researcher, part builder, part teacher.</h2>
+    <div class="about-body fade"><p id="about-text">I’ve been on Nepal’s IOAI team twice and won an Honourable Mention in 2026. Now I help train and select the next team. I’m also Senior Chair of AIYGO, a youth AI organisation, and design AI curriculum for underprivileged students at PIE.</p><ul class="pills" id="skills" aria-label="What I do"></ul></div>
+  </div></section>
+
+  <section class="section" id="process"><div class="wrap">
+    <p class="kicker fade">How I build</p>
+    <h2 class="written">Talk, sketch, build, launch.</h2>
+    <ol class="steps" id="steps"></ol>
+  </div></section>
+
+  <section class="section" id="work"><div class="wrap">
+    <p class="kicker fade">Selected work</p>
+    <h2 class="written">Things I’ve made.</h2>
+    <div class="cards" id="cards"></div>
+    <noscript><p>Radar Speed Gun and WhatIGit are on <a href="https://github.com/darksunnp">GitHub</a>. AIYGO, a youth AI organisation, is at <a href="https://aiygo.org/">aiygo.org</a>.</p></noscript>
+  </div></section>
+
+  <section class="section contact" id="contact"><div class="wrap">
+    <p class="kicker fade">Contact</p>
+    <h2 class="written">Let’s build something useful.</h2>
+    <div class="say fade"><a class="btn big" id="mail" href="mailto:aayushydvnp@gmail.com">say hi to aayush<span aria-hidden="true">&nbsp;↗&#xFE0E;</span></a><span class="heart" aria-hidden="true"></span><span class="seal" aria-hidden="true"></span></div>
+    <p class="reach fade"><a id="github" href="https://github.com/darksunnp" target="_blank" rel="noopener">GitHub</a><a id="email" href="mailto:aayushydvnp@gmail.com">aayushydvnp@gmail.com</a></p>
+  </div></section>
+</main>
+
+<footer class="wrap foot" id="foot"><span id="sign">© aayush · written by hand</span><a href="#top">scroll back up, the pen rewinds<span aria-hidden="true"> ↑</span></a></footer>
+
+<svg id="sheet" aria-hidden="true"></svg>
+<div class="grain" aria-hidden="true"></div>
+<div class="desk" aria-hidden="true"><div id="pen" hidden><img src="assets/props/pen.png" alt=""></div></div>
+
+<script>
+/* ==================================================================
+   YOUR CONTENT. Everything the page says about you is in this block.
+   ================================================================== */
+const INK = '#1b2560';   // the ink the pen starts with (blue-black)
+
+const ME = {
+  name: 'aayush',
+  role: 'AI researcher and builder',
+  headline: 'I build AI for the places it usually *skips*.',   // the word between *stars* is set in italics
+  subline: 'Student from Kathmandu working on machine learning research, Nepali-language AI and the occasional radar gun.',
+  aboutHeading: 'Part researcher, part builder, part teacher.',
+  about: 'I’ve been on Nepal’s IOAI team twice and won an Honourable Mention in 2026. Now I help train and select the next team. I’m also Senior Chair of AIYGO, a youth AI organisation, and design AI curriculum for underprivileged students at PIE.',
+  email: 'aayushydvnp@gmail.com',
+  github: 'https://github.com/darksunnp'
+};
+
+const SKILLS = ['Machine learning', 'Computer vision', 'NLP', 'Python', 'PyTorch', 'Hardware', 'AI education'];
+
+// icon: talk, sketch, build or launch
+const STEPS = [
+  { title: 'Talk', line: 'Find out what’s needed and who it’s for.', icon: 'talk' },
+  { title: 'Sketch', line: 'Work the idea out on paper before any code.', icon: 'sketch' },
+  { title: 'Build', line: 'Get a small version working, then make it good.', icon: 'build' },
+  { title: 'Launch', line: 'Put it out, write it up, teach someone else.', icon: 'launch' }
+];
+
+/* To swap a project: drop a 16:10 picture into assets/work/, then change its name, link, line and image here.
+   link: 'none' makes a card that cannot be clicked. demo: true adds a small "demo" label.
+   alt describes the picture for people who cannot see it. second is an optional smaller print on the corner.
+   figure: 'stow' draws the live hail picture over the image, so take that out if you change the last project. */
+const WORK = [
+  { id: 'radar', name: 'Radar Speed Gun', link: 'https://github.com/darksunnp/doppler_speed_detector', line: 'A microwave Doppler radar gun, designed to clock cricket bowling speeds.',
+    image: 'assets/work/radar.jpg', alt: '3D model of the radar gun, open at the back to show its electronics', second: 'assets/work/radar-circuit.jpg', secondAlt: 'Its circuit diagram', demo: false },
+  { id: 'whatigit', name: 'WhatIGit', link: 'https://github.com/darksunnp/WhatIGit', line: 'A command-line tool that sums up your Git activity for the week.',
+    image: 'assets/work/whatigit.jpg', alt: 'WhatIGit running in a terminal, with a bar for each day’s commits', demo: false },
+  { id: 'aiygo', name: 'AIYGO', link: 'https://aiygo.org/', line: 'A youth AI organisation where I’m Senior Chair.',
+    image: 'assets/work/aiygo.svg', alt: 'The AIYGO logo', second: 'assets/work/aiygo-site.jpg', secondAlt: 'The AIYGO website', demo: false },
+  { id: 'hailstorm', name: 'Hail Storm Risk Model', link: 'none', line: 'Modelling hail damage to solar panels, from storm to expected loss.',
+    image: 'assets/work/hailstorm.svg', alt: 'Line drawing of a solar panel under falling hail', figure: 'stow', demo: false }
+];
+
+const HEADINGS = { process: 'Talk, sketch, build, launch.', work: 'Things I’ve made.', contact: 'Let’s build something useful.' };
+
+const INKS = [{ name: 'blue-black', hex: INK }, { name: 'cobalt', hex: '#2343c4' }, { name: 'tomato', hex: '#ff5a36' }, { name: 'emerald', hex: '#1f6f54' }];
+
+/* ==================================================================
+   The machinery. Nothing below needs changing to edit the content.
+   ================================================================== */
+/* measured from the photographs: the nib's tip and lean in pen.png, the opening in bottle.png */
+const POINTS = {"pen.png":{"width":891,"height":900,"tip":[5.5,894.9],"angle":44.76},"bottle.png":{"width":485,"height":600,"mouth":{"cx":242,"cy":87.5,"rx":113,"ry":70}}};
+
+const ICONS = {   // 70 x 60 units, one entry per stroke. Short strokes run upward: going down costs the pen more scroll
+  talk: ['M20 18 L50 18', 'M20 27 L40 27', 'M8 10 Q8 4 14 4 L56 4 Q62 4 62 10 L62 34 Q62 40 56 40 L28 40 L16 52 L18 40 L14 40 Q8 40 8 34 Z'],
+  sketch: ['M10 50 L14 36 L46 4 L58 16 L26 48 Z', 'M52 22 L40 10', 'M34 57 C44 50 54 60 66 52'],
+  build: ['M10 8 L60 8 L60 42 L10 42 Z', 'M3 50 L67 50', 'M26 32 L18 25 L26 18', 'M44 32 L52 25 L44 18', 'M32 34 L38 16'],
+  launch: ['M35 4 C48 14 50 30 44 42 L26 42 C20 30 22 14 35 4 Z', 'M40 22 A5 5 0 1 1 30 22 A5 5 0 1 1 40 22', 'M26 44 L16 44 L26 34', 'M44 44 L54 44 L44 34', 'M28 56 L30 48', 'M35 58 L35 48', 'M42 56 L40 48']
+};
+
+const root = document.documentElement, $ = (s, n = document) => n.querySelector(s), $$ = (s, n = document) => [...n.querySelectorAll(s)];
+const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches, HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
+const gap = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const make = (tag, cls = '', text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const box = (n) => { const r = n.getBoundingClientRect(), x = r.left + scrollX, y = r.top + scrollY; return { x, y, w: r.width, h: r.height, r: x + r.width, b: y + r.height, cx: x + r.width / 2, cy: y + r.height / 2 }; };
+
+const nav = $('#nav'), hero = $('#hero'), word = $('#word'), doodle = $('#doodle'), sheet = $('#sheet'), bottle = $('#bottle'), clear = $('#clear'), penBox = $('#pen'), penImg = $('#pen img');
+
+/* ---------- the content goes onto the page ---------- */
+function letters(node, text) {                              // one span per character, words kept whole, the plain text left for screen readers
+  const shown = make('span'); shown.setAttribute('aria-hidden', 'true');
+  text.trim().split(/\s+/).forEach((w, i) => { if (i) shown.append(' '); const b = make('span', 'w'); for (const ch of w) b.append(make('span', 'c', ch)); shown.append(b); });
+  node.replaceChildren(make('span', 'sr', text), shown);
+}
+
+const prose = (node, text) => node.replaceChildren(...text.split(/(\S+-\S+)/).map((s, i) => i % 2 ? make('span', 'w', s) : s));   // hyphenated words stay on one line
+
+function fill() {
+  const mail = `mailto:${ME.email}`, hello = `${mail}?subject=${encodeURIComponent(`Hi ${ME.name} 👋`)}`;
+  root.style.setProperty('--color-ink', INK);
+  document.title = `${ME.name}, ${ME.role}`;
+  $('#logo').textContent = ME.name; $('#logo').setAttribute('aria-label', `${ME.name}, back to the top`);
+  letters($('#hi'), `hi, i’m ${ME.name}`);
+  const [before, slanted, after] = ME.headline.split('*'); $('#headline').replaceChildren(before, ...(slanted ? [make('em', '', slanted)] : []), after || '');
+  prose($('#subline'), ME.subline); prose($('#about-text'), ME.about); $('.seal').dataset.mark = ME.name[0];
+  letters($('#about h2'), ME.aboutHeading); for (const id in HEADINGS) letters($(`#${id} h2`), HEADINGS[id]);
+  $('#skills').replaceChildren(...SKILLS.map((s) => make('li', '', s)));
+  $('#steps').replaceChildren(...STEPS.map((s, i) => {
+    const li = make('li', 'step'), text = make('div'), name = make('h3', 'written'), num = make('span', 'num fade', i + 1), icon = make('span', 'icon');
+    num.setAttribute('aria-hidden', 'true'); icon.setAttribute('aria-hidden', 'true'); icon.dataset.icon = s.icon;
+    letters(name, s.title); text.append(name, make('p', 'fade', s.line)); li.append(num, text, icon); return li;
+  }));
+  $('#cards').replaceChildren(...WORK.map((w) => {
+    const card = make('article', 'card'), linked = w.link && w.link !== 'none', print = make(linked ? 'a' : 'div', 'print'), photo = make('span', 'photo'), tape = make('span', 'tape');
+    if (linked) { print.href = w.link; print.target = '_blank'; print.rel = 'noopener'; }
+    const picture = (src, alt, W, H) => { const im = make('img'); im.src = src; im.alt = alt || ''; im.width = W; im.height = H; im.decoding = 'async'; return im; };
+    photo.style.display = 'block'; photo.append(picture(w.image, w.alt, 960, 600)); if (w.figure) photo.dataset.figure = w.figure;
+    if (w.second) { const s = make('span', 'second'); s.append(picture(w.second, w.secondAlt, 960, 600)); photo.append(s); }
+    if (w.demo) photo.append(make('span', 'demo', 'demo'));
+    print.append(tape, photo, make('h3', '', w.name), make('p', '', w.line)); card.append(print); return card;
+  }));
+  $('#mail').href = hello; $('#mail').firstChild.textContent = `say hi to ${ME.name}`;
+  $('#email').href = mail; $('#email').textContent = ME.email; $('#github').href = ME.github;
+  $('#sign').textContent = `© ${ME.name} · written by hand`;
+}
+
+/* ---------- curves ---------- */
+/* a smooth line through every point (centripetal Catmull-Rom), as a run of Bezier curves */
+function bends(P) {
+  const n = P.length, at = (i) => P[clamp(i, 0, n - 1)], out = [];
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2), a = Math.sqrt(gap(p0, p1)), b = Math.sqrt(gap(p1, p2)), c = Math.sqrt(gap(p2, p3));
+    const q1 = [0, 1].map((j) => a < .01 ? p1[j] : (a * a * p2[j] - b * b * p0[j] + (2 * a * a + 3 * a * b + b * b) * p1[j]) / (3 * a * (a + b)));
+    const q2 = [0, 1].map((j) => c < .01 ? p2[j] : (c * c * p1[j] - b * b * p3[j] + (2 * c * c + 3 * c * b + b * b) * p2[j]) / (3 * c * (c + b)));
+    out.push([p1, q1, q2, p2]);
+  }
+  return out;
+}
+const curve = (P) => `M${P[0].map((v) => v.toFixed(1)).join(' ')}` + bends(P).map(([, ...b]) => `C${b.flat().map((v) => v.toFixed(1)).join(' ')}`).join('');   // the same line as an SVG path
+function steps(P, by) {                                                                      // evenly spaced points along that line (worked out here: asking an SVG path for thousands of points takes seconds)
+  const S = [P[0]], far = [0];
+  for (const [a, b, c, d] of bends(P)) for (let i = 1, n = Math.max(6, Math.ceil(gap(a, d))); i <= n; i++) { const t = i / n, u = 1 - t, p = [0, 1].map((j) => u * u * u * a[j] + 3 * u * u * t * b[j] + 3 * u * t * t * c[j] + t * t * t * d[j]); far.push(far.at(-1) + gap(S.at(-1), p)); S.push(p); }
+  const L = far.at(-1), n = Math.max(2, Math.round(L / by)); let j = 1;
+  return Array.from({ length: n + 1 }, (_, i) => { const s = L * i / n; while (j < S.length - 1 && far[j] < s) j++; const t = (s - far[j - 1]) / (far[j] - far[j - 1] || 1); return [mix(S[j - 1][0], S[j][0], t), mix(S[j - 1][1], S[j][1], t)]; });
+}
+function iron(S, s) {                                                                        // take the bumps out: each point becomes the soft average of its neighbours
+  const r = Math.ceil(s * 2.6), n = S.length;
+  return S.map((_, i) => { const q = Math.min(r, i, n - 1 - i); let x = 0, y = 0, sum = 0; for (let k = -q; k <= q; k++) { const g = Math.exp(-k * k / 2 / s / s); x += S[i + k][0] * g; y += S[i + k][1] * g; sum += g; } return [x / sum, y / sum]; });
+}
+let dice = 11; const roll = () => (dice = dice * 16807 % 2147483647) / 2147483647;           // the same wobble every time
+function wander(a, b, sway, every = 170) {                                                   // loose points from a to b, leaning to one side then the other
+  const d = gap(a, b), n = Math.max(0, Math.round(d / every) - 1), nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, out = [a];
+  for (let i = 1; i <= n; i++) { const t = i / (n + 1), s = (i % 2 ? 1 : -1) * sway * (.6 + .4 * roll()); out.push([mix(a[0], b[0], t) + nx * s, mix(a[1], b[1], t) + ny * s]); }
+  return out.concat([b]);
+}
+function curl([x, y], [ux, uy], r, side = 1) {                                               // one loop-de-loop on the way past x, y
+  const l = Math.hypot(ux, uy); ux /= l; uy /= l; const nx = -uy * side, ny = ux * side;
+  return Array.from({ length: 9 }, (_, k) => { const a = k / 8 * Math.PI * 2, across = r - r * Math.cos(a), along = r * Math.sin(a) + (k / 8 - .5) * r * 1.15; return [x + nx * across + ux * along, y + ny * across + uy * along]; });
+}
+function ring(cx, cy, rx, ry, from, dir) {                                                   // once round and a bit, never quite true
+  const n = 17, wob = Array.from({ length: n + 1 }, () => 1 + (roll() - .5) * .08);
+  return wob.map((w, i) => { const a = (from + dir * i / n * 403) * Math.PI / 180; return [cx + rx * w * Math.cos(a), cy + ry * w * Math.sin(a)]; });
+}
+const place = (d, x, y, s) => d.replace(/([MLQCAZ])([^MLQCAZ]*)/g, (_, c, nums) => {        // an icon stroke, moved and scaled
+  const v = (nums.match(/-?[\d.]+/g) || []).map(Number); if (c === 'A') return `A${v[0] * s} ${v[1] * s} ${v[2]} ${v[3]} ${v[4]} ${x + v[5] * s} ${y + v[6] * s}` + (v.length > 7 ? place('A' + v.slice(7).join(' '), x, y, s) : '');
+  return c + v.map((n, i) => (i % 2 ? y : x) + n * s).join(' ');
+});
+
+/* ---------- the word "portfolio": one joined-up stroke, a crossbar, a dot and a swoosh, in a 760 x 300 box ---------- */
+const STROKES = (() => {
+  const move = (P, dx) => P.map(([x, y]) => [x + dx, y]);
+  const up = [[128, 199], [139, 182], [146, 160], [152, 138], [162, 121], [174, 113], [184, 113]], o = [[175, 116], [162, 125], [152, 145], [149, 172], [158, 195], [176, 204], [194, 197], [205, 176], [207, 150], [202, 130], [191, 115], [180, 118], [181, 129], [195, 136]];
+  const main = [
+    [12, 214], [29, 203], [45, 176], [59, 140], [71, 109], [70, 140], [66, 190], [60, 240], [55, 272], [59, 287], [69, 279], [75, 252], [74, 222], [71, 196], [73, 168], [82, 142], [98, 125], [118, 120], [133, 133], [137, 158], [128, 182], [108, 194], [89, 189], [79, 195], [91, 205], [112, 206],   // p
+    ...up, ...o, [212, 131], [228, 117], [241, 98], [243, 113], [250, 122], [262, 118], [269, 129], [268, 160], [266, 186], [272, 201], [286, 197],                                                                                 // o, r
+    [300, 174], [312, 136], [321, 94], [326, 64], [322, 54], [316, 66], [311, 104], [308, 150], [310, 186], [321, 203], [338, 200],                                                                                                  // t
+    [354, 180], [368, 148], [384, 104], [397, 62], [397, 40], [387, 33], [377, 46], [371, 84], [369, 140], [366, 200], [361, 256], [357, 277], [363, 288], [374, 277], [382, 250], [381, 224], [371, 209], [386, 206], [401, 199],   // f
+    ...move(up.slice(1), 270), ...move(o, 270), [481, 131], [496, 117], [511, 90], [524, 58], [531, 42], [526, 32], [516, 38], [509, 64], [505, 110], [503, 160], [506, 190], [518, 203], [533, 198],                               // o, l
+    [547, 178], [557, 150], [566, 114], [564, 140], [562, 170], [564, 192], [573, 203], [582, 199], ...move(up.slice(1), 449), ...move(o, 449), [664, 133], [686, 121], [708, 111]];                                                  // i, o
+  const swoosh = [[728, 107], [743, 124], [744, 160], [729, 202], [689, 235], [620, 250], [480, 259], [300, 257], [150, 250], [70, 243]];
+  const walk = (P) => steps(P.map(([x, y]) => [x + (200 - y) * .0875, y]), 1);              // lean it over a little, then step along it about one unit at a time
+  const stroke = (S, nib, start, end, tin, tout, blobs) => {                                 // the nib's width along the way, and what each step costs the hand
+    const n = S.length, w = S.map((_, i) => nib * Math.min(mix(start, 1, ease(clamp(i / tin))), mix(end, 1, ease(clamp((n - 1 - i) / tout))))), dir = (i) => Math.atan2(S[Math.min(n - 1, i + 2)][1] - S[Math.max(0, i - 2)][1], S[Math.min(n - 1, i + 2)][0] - S[Math.max(0, i - 2)][0]);
+    const cost = [0]; for (let i = 1; i < n; i++) { let t = Math.abs(dir(i) - dir(i - 1)); if (t > Math.PI) t = 2 * Math.PI - t; cost.push(cost[i - 1] + gap(S[i - 1], S[i]) * (1 + t * 9)); }
+    return { S, w, cost, blobs, done: 0 };
+  };
+  const all = iron(walk([...main, ...swoosh]), 4.2), turn = [708 + 89 * .0875, 111]; let j = 0; all.forEach((p, i) => { if (gap(p, turn) < gap(all[j], turn)) j = i; });
+  return { main: stroke(all.slice(0, j + 1), 13, .64, .385, 16, 60, [4.16, 0]), cross: stroke(iron(walk([[290, 99], [318, 93], [347, 87]]), 2), 13, .64, .4, 10, 18, [4.16, 2.6]),
+    dot: stroke(walk([[567, 79], [570, 86], [573, 93]]), 13, 1, 1, 1, 1, [0, 0]), swoosh: stroke(iron(all.slice(j), 5), 5, 1, .45, 1, 90, [0, 0]) };
+})();
+const pen2d = word.getContext('2d'), home = { x: 0, y: 0, s: 1 };
+const onPage = ([x, y]) => [home.x + x * home.s, home.y + y * home.s];
+
+/* a broad nib held at 45 degrees: one quad per step, all wound the same way so they join. The nib has a little thickness of its own (hair),
+   drawn as an outline round each quad, so thin strokes never vanish and turns come out rounded */
+function nibLine(g, S, w, from, to, hair) {
+  g.beginPath();
+  for (let i = Math.max(1, from); i <= to; i++) {
+    const [ax, ay] = S[i - 1], [bx, by] = S[i], a = Math.max(0, (w[i - 1] ?? w) - hair) * .35355, b = Math.max(0, (w[i] ?? w) - hair) * .35355;
+    if (bx - ax + by - ay < 0) { g.moveTo(ax + a, ay - a); g.lineTo(ax - a, ay + a); g.lineTo(bx - b, by + b); g.lineTo(bx + b, by - b); } else { g.moveTo(ax + a, ay - a); g.lineTo(bx + b, by - b); g.lineTo(bx - b, by + b); g.lineTo(ax - a, ay + a); }
+    g.closePath();
+  }
+  g.fill(); g.lineWidth = hair; g.lineCap = g.lineJoin = 'round'; g.stroke();
+}
+const spot = (g, [x, y], r) => { if (r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } };
+function reach(st, k) { const c = k * st.cost.at(-1); let a = 0, b = st.cost.length - 1; while (a < b) { const m = (a + b) >> 1; if (st.cost[m] < c) a = m + 1; else b = m; } return a; }
+function inkWord(st, k, colour) {                                                            // draw a stroke of the word as far as k, on top of what is already there
+  const to = reach(st, k); if (to <= st.done && k > 0) return;
+  pen2d.fillStyle = pen2d.strokeStyle = st.colour ||= colour; if (!st.done) spot(pen2d, st.S[0], st.blobs[0]);
+  nibLine(pen2d, st.S, st.w, st.done - 2, to, 1.9); st.done = to; if (k >= 1) spot(pen2d, st.S.at(-1), st.blobs[1]);
+}
+function sizeWord() {
+  const b = box(word), dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(home, { x: b.x, y: b.y, s: b.w / 760 });
+  const w = Math.round(b.w * dpr), h = Math.round(b.h * dpr); if (word.width === w && word.height === h) return;
+  word.width = w; word.height = h; pen2d.setTransform(w / 760, 0, 0, h / 300, 0, 0);
+  for (const st of Object.values(STROKES)) if (st.done) { const k = st.cost[st.done] / st.cost.at(-1); st.done = 0; inkWord(st, k); }
+}
+
+/* ---------- the pieces of writing, in order ----------
+   Every piece can show itself at any progress 0..1 and say where the nib is then. */
+let P = [], CUES = [], W = 0, VH = 0, kept = new Map(), inkAt = 0, inkNow = INK;
+const begin = (p, k) => { if (k > 0 && !p.live) { p.live = true; p.ink = kept.get(p.id) || inkNow; kept.delete(p.id); return true; } if (k <= 0) { p.live = false; p.ink = null; } return false; };
+
+function lines(node) {                                                                       // a heading's letters, grouped into the lines they landed on
+  const out = [];
+  for (const w of $$('.w', node)) { const b = box(w); let L = out.at(-1); if (!L || Math.abs(b.y - L.y) > b.h / 2) out.push(L = { x: b.x, y: b.y, h: b.h, r: b.r, chars: [] }); L.r = b.r; for (const c of w.children) L.chars.push([c, b.x + c.offsetLeft + c.offsetWidth / 2]); }
+  return out;
+}
+function writing(id, L, tilt = 0) {                                                          // small cursive loops along the line; each letter appears as the nib passes
+  const r = .13 * L.h, len = L.r - L.x, mid = L.y + L.h * .55, cx = (L.x + L.r) / 2, cos = Math.cos(tilt), sin = Math.sin(tilt); let n = L.chars.filter(([c]) => c.classList.contains('on')).length;
+  return { id, kind: 'write', len, y0: mid, budget: len * .17,
+    at(k) { const d = k * len, t = d / (1.15 * r), x = L.x + d - .45 * r * Math.sin(t) - cx, y = r * Math.cos(t) - .3 * r; return [cx + x * cos - y * sin, mid + x * sin + y * cos]; },
+    show(k) { begin(this, k); const x = L.x + k * len; while (n < L.chars.length && k > 0 && L.chars[n][1] <= x) { const c = L.chars[n++][0]; c.style.color = this.ink; c.classList.add('on'); } while (n > 0 && (k <= 0 || L.chars[n - 1][1] > x)) L.chars[--n][0].classList.remove('on'); } };
+}
+function inked(id, d) {                                                                      // a line on the sheet, uncovered from its start
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'path'); el.setAttribute('d', d); sheet.append(el);
+  const len = el.getTotalLength(), at = (k) => { const p = el.getPointAtLength(len * k); return [p.x, p.y]; }, a = at(0), fall = Math.max(0, at(1)[1] - a[1]); el.style.strokeDasharray = `${len} ${len + 9}`; el.style.visibility = 'hidden';
+  return { id, kind: 'ink', len, fall, y0: a[1], at, budget: fall > len * .5 ? fall * .72 + 10 : len * .08 + fall * .6,
+    show(k) { if (k === this.k) return; this.k = k; if (begin(this, k)) el.style.stroke = this.ink; el.style.visibility = k > 0 ? 'visible' : 'hidden'; el.style.strokeDashoffset = len * (1 - k); } };
+}
+const hop = (a, b) => ({ id: '', kind: 'move', len: gap(a, b), fall: b[1] - a[1], y0: a[1], budget: Math.min(12, gap(a, b) * .06), at: (k) => { const e = ease(k); return [mix(a[0], b[0], e), mix(a[1], b[1], e)]; }, show() {} });
+function add(p) { const last = P.at(-1); if (last) { const a = last.at(1), b = p.at(0); if (gap(a, b) > 3) P.push(hop(a, b)); } P.push(p); return p; }
+const cue = (p, k, fn) => CUES.push({ p, k, fn, on: null });
+const show = (...nodes) => (on) => nodes.forEach((n) => n && n.classList.toggle('on', on));
+
+function heading(id, node, ...waiting) {                                                     // write a heading; the rest of its section fades in once a third of it is there
+  const L = lines(node), ps = L.map((l, i) => add(writing(id + i, l))); let left = .35 * ps.reduce((s, p) => s + p.len, 0), i = 0;
+  while (i < ps.length - 1 && left > ps[i].len) left -= ps[i++].len;
+  cue(ps[i], left / ps[i].len, show(...waiting)); return L;
+}
+
+/* when each part of a piece is drawn: evenly over its budget, unless that would carry the nib out of the window.
+   A steep drop is then taken at scrolling speed (nib no lower than 84% of the window) and a late piece is hurried (no higher than 32%). */
+function pace(p) {
+  p.b = p.a + Math.max(Math.min(p.budget, p.at(1)[1] + VH * .3 - p.a), p.budget * .4); p.S = [0, 1]; p.T = [p.a, p.b]; if (!(p.fall > 60)) return;
+  const Q = [[0, p.a]]; for (let i = 1; i <= 24; i++) Q.push([i / 24, Math.max(p.a, p.at(i / 24)[1] - VH * .22)]);
+  p.b = Math.max(p.b, ...Q.map((q) => q[1] + 12)); Q[24][1] = p.b; const H = [];
+  for (const q of Q) { while (H.length > 1 && (H.at(-1)[1] - H.at(-2)[1]) * (q[0] - H.at(-1)[0]) <= (q[1] - H.at(-1)[1]) * (H.at(-1)[0] - H.at(-2)[0])) H.pop(); H.push(q); }
+  p.S = H.map((q) => q[0]); p.T = H.map((q) => q[1]);
+}
+const look = (X, Y, x) => { let i = 1; while (i < X.length - 1 && x > X[i]) i++; return mix(Y[i - 1], Y[i], clamp((x - X[i - 1]) / (X[i] - X[i - 1]))); };
+
+/* work out every piece from where things really are on the page */
+function build() {
+  root.classList.add('measuring');
+  kept = new Map(P.filter((p) => p.ink).map((p) => [p.id, p.ink])); P = []; CUES = []; dice = 11; sheet.replaceChildren();
+  W = root.clientWidth; VH = innerHeight; sheet.setAttribute('width', W); sheet.setAttribute('height', Math.ceil(box($('#foot')).b));
+  sizeWord(); sizeDoodle();
+
+  const wide = W >= 900, zig = W >= 700, u = zig ? 1 : .6, edge = box($('#about .wrap')), h = box(hero), h1 = box($('#headline'));
+  const lane = clamp(h1.x / 2, 11, 150), sway = Math.min(60, lane - 9), r = zig ? 27 : 15;
+  const reach = parseFloat(getComputedStyle(root).getPropertyValue('--pen')) * (zig ? .36 : .26), rail = (x) => Math.min(x + 60, Math.max(x + 26, W - reach)), swayBy = (x) => clamp(rail(x) - x - 20, 3, 24);   // the way down beside something whose right edge is x: clear of it, with enough of the pen still in the window
+  const thread = (id, pts) => { const S = iron(steps(pts, 4), zig ? 4.6 : 2.6); return add(inked(id, curve(S.filter((_, i) => i % 3 === 0 || i === S.length - 1).map(([x, y]) => [clamp(x, 6, W - 6), y])))); };
+  const door = (L) => [L[0].x - (zig ? 16 : 13), L[0].y + L[0].h * .56];                      // a thread stops here, just left of the heading
+  const lead = ([x, y]) => [[x - 22 * u, y - 104 * u], [x - 40 * u, y - 34 * u], [x, y]];
+  const after = (L) => [L.at(-1).r + 12 * u, L.at(-1).y + L.at(-1).h * .6];
+  const rest = onPage(STROKES.swoosh.S.at(-1));
+
+  /* hero to About: down the left margin */
+  let E = door(lines($('#about h2'))), S = rest, m = mix(S[1], E[1], .46); const acts = box($('.actions')).b;
+  thread('t-about', zig
+    ? [S, [mix(S[0], lane, .55), S[1] + 14], ...wander([lane + sway * .35, S[1] + 112], [lane - sway * .3, m - 40], sway), ...curl([lane, m + 10], [0, 1], r), ...wander([lane + sway * .5, m + 96], [lane - sway * .2, E[1] - 150], sway), ...lead(E)]
+    : [S, [mix(S[0], lane, .6), S[1] + 9], ...(box($('.hint')).y - acts > 150
+      ? [...wander([lane, S[1] + 44], [lane, acts - 8], 2.5), [lane + 20, acts + 26], ...curl([W * .28, acts + 42], [1, .15], 20, 1), [W * .46, acts + 58], [W * .43, acts + 96], [W * .2, acts + 104], [lane + 3, acts + 150], [lane, h.b - 14], [lane + 26, h.b + 30]]
+      : [...wander([lane, S[1] + 44], [lane + 2, h.b - 34], 3), [lane + 16, h.b + 2], ...curl([W * .3, h.b + 20], [1, .12], r, 1), [W * .42, h.b + 44], [W * .2, h.b + 56]]), ...lead(E)]);
+  const aboutBody = $('.about-body'), body = box(aboutBody), al = heading('about', $('#about h2'), $('#about .kicker'), aboutBody);
+
+  /* About to Process: through the space beside the text, or down the right margin when there is none */
+  S = after(al); E = door(lines($('#process h2')));
+  if (wide) {
+    const c = mix(edge.x, body.x, .5) - 10, sw = Math.min(70, (body.x - edge.x) / 2 - 40), top = al.at(-1).y + al.at(-1).h, y = mix(top, E[1], .48), x1 = Math.min(S[0] + 34, W - 40), over = x1 > body.x - 24;
+    thread('t-process', [S, [x1, S[1] + 16], over ? [body.x - 30, top + 16] : [x1 - 26, top + 6], ...wander([c + sw * .4, top + 76], [c - sw * .5, y - 26], sw), ...curl([c, y + 14], [-.2, 1], r + 2, -1), ...wander([c + sw * .3, y + 104], [E[0] + 60, E[1] - 176], sw), ...lead(E)]);
+  } else { const x = rail(body.r); thread('t-process', [S, [mix(S[0], x, .6), S[1] + 6], ...wander([x, S[1] + 46], [x, body.b - 20], swayBy(body.r)), [x - 14, body.b + 16 * u], ...curl([W * .62, body.b + 34 * u], [-1, .1], r, -1), [W * .3, body.b + 62 * u], ...lead(E)]); }
+  let L = heading('process', $('#process h2'), $('#process .kicker'));
+
+  /* the four steps: circle the number, write the name, draw the icon */
+  S = after(L); const under = L.at(-1).y + L.at(-1).h;
+  $$('.step').forEach((li, i) => {
+    const num = $('.num', li), n = box(num), icon = $('.icon', li), ic = box(icon), q = n.h * .5, fromLeft = zig && i % 2 === 1 && S[0] < n.cx - q - 70, loop = ring(n.cx, n.cy + n.h * .02, q * 1.02, q * 1.08, fromLeft ? 200 : -78, fromLeft ? 1 : -1), T = loop[0], way = [S];
+    if (!i) way.push(...(zig ? [[S[0] + 30, S[1] + 16], [S[0] - 4, under + 12], ...wander([S[0] - 90, under + 26], [T[0] + 190, mix(under, T[1], .55)], 10), [T[0] + 88, T[1] - 9], [T[0] + 34, T[1] - 4]] : [[S[0] + 20, S[1] + 10], [S[0] + 8, under + 6], [T[0] + 50, mix(under, T[1], .62)], [T[0] + 22, T[1] - 3]]));
+    else if (fromLeft) way.push([S[0] + 6, S[1] + 46], [mix(S[0], T[0], .45), mix(S[1], T[1], .84)], [T[0] - 58, T[1] + 32], [T[0] - 17, T[1] + 19]);
+    else if (zig && i % 2 === 0) { const y = S[1] + 62; way.push([S[0] + 4, S[1] + 34], [S[0] - 90, y], ...curl([mix(S[0], T[0], .46), y + 2], [-1, .03], r, 1), [mix(S[0], T[0], .72), y + 8], [T[0] + 112, T[1] - 17], [T[0] + 40, T[1] - 5]); }
+    else way.push([S[0] + 44, S[1] + 12], [S[0] + 62, mix(S[1], T[1], .52)], [T[0] + 44, T[1] - 11], [T[0] + 18, T[1] - 4]);
+    const t = thread(`t-step${i}`, [...way, T]); cue(t, .72, show(num)); add(inked(`ring${i}`, curve(loop)));
+    const nm = lines($('h3', li)).map((l, j) => add(writing(`step${i}${j}`, l)))[0]; cue(nm, .5, show($('p', li)));
+    const k = ic.w / 70; (ICONS[icon.dataset.icon] || []).forEach((d, j) => add(inked(`icon${i}${j}`, place(d, ic.x, ic.y, k))));
+    S = [ic.cx - (fromLeft ? 0 : 10), ic.b + (zig ? 8 : 4)];
+  });
+
+  /* the last step to Work, then the heading and its underline */
+  E = door(lines($('#work h2'))); const down = E[1] - S[1];
+  thread('t-work', zig
+    ? [S, [S[0] - 2, S[1] + 46], [S[0] - 100, S[1] + down * .42], ...curl([mix(S[0], E[0], .42), S[1] + down * .47], [-1, .04], r + 2, 1), [mix(S[0], E[0], .7), S[1] + down * .49], [E[0] + 60, E[1] - down * .47], ...lead(E)]
+    : [S, [S[0] + 30, S[1] + 15], [W * .52, S[1] + 14], [W * .76, S[1] + 20], [W * .84, S[1] + 48], [W * .74, S[1] + 74], ...curl([W * .52, S[1] + 82], [-1, .05], r, 1), [W * .3, S[1] + 88], ...lead(E)]);
+  L = heading('work', $('#work h2'), $('#work .kicker'));
+  const l = L.at(-1), uy = l.y + l.h * .98, ul = l.r - l.x; add(inked('underline', curve([[l.x - 2, uy + 3], [l.x + ul * .3, uy - 4], [l.x + ul * .66, uy], [l.r + 6, uy - 6], [l.r - ul * .06, uy + 4], [l.r - ul * .24, uy + 8]])));
+
+  /* a tick over each project; a thread carries the pen from one row to the next */
+  const cards = $$('.card'), boxes = cards.map(box), side = Math.max(...boxes.map((b) => b.r)), right = rail(side), rsway = swayBy(side);
+  boxes.forEach((c, i) => {
+    const x = c.r - (zig ? 52 : 48), y = c.y - (zig ? 40 : 38), prev = boxes[i - 1];
+    if (prev && c.y > prev.y + 60) {
+      const end = P.at(-1).at(1), from = [end[0] + 11, end[1] + 5], low = Math.max(...boxes.slice(0, i).map((b) => b.b)), two = c.r < right - 160;
+      thread(`t-row${i}`, [from, [right - 10, from[1] + 30], ...wander([right, from[1] + 78], [right, low - 46], rsway), ...(two ? [[right - 24, low + 34], [mix(right, x, .3), low + 60], ...curl([mix(right, x, .56), low + 62], [-1, 0], 21, 1), [x + 92, y + 10]] : [[right - 4, y - 14]]), [x + (two ? 50 : 47), y + 5]]);
+    }
+    const t = add(inked(`tick${i}`, curve([[x, y + 15], [x + 6, y + 21], [x + 12, y + 29], [x + 19, y + 15], [x + 27, y + 4], [x + 37, y - 4]])));
+    cue(t, .2, (on) => { cards[i].classList.toggle('on', on); if (on) $('h3', cards[i]).style.color = t.ink || INK; });
+  });
+
+  /* Work to Contact: heading, arrow, a circle round the button, a heart, the seal */
+  const btn = box($('#mail')), hb = box($('.heart')), seal = $('.seal'), low = Math.max(...boxes.map((b) => b.b)); S = P.at(-1).at(1); S = [S[0] + 11, S[1] + 5]; E = door(lines($('#contact h2')));
+  thread('t-contact', [S, [right - 10, S[1] + 34], ...wander([right, S[1] + 84], [right, low - 40], rsway), [right - 20 * u, low + 26 * u], ...curl([mix(right, E[0], .4), low + 66 * u], [-1, .1], r + (zig ? 2 : 0), -1), [mix(right, E[0], .78), low + 74 * u], [E[0] - 34 * u, mix(low, E[1], .56)], ...lead(E).slice(1)]);
+  L = heading('contact', $('#contact h2'), $('#contact .kicker'), $('.say'), $('.reach'));
+  S = after(L); const beside = S[0] > btn.r + 70, tip = beside ? [btn.r + 52, btn.cy - 4] : [btn.cx + btn.w * .2, btn.y - 34];
+  const swing = beside ? [S, [S[0] + 40, S[1] + 14], [S[0] + 46, S[1] + 62], [mix(S[0], tip[0], .3), tip[1] - 8], [mix(S[0], tip[0], .72), tip[1] + 14], tip] : [S, [S[0] + 34, S[1] + 4], [Math.min(W - 16, S[0] + 62), S[1] + 34], [mix(S[0] + 56, tip[0], .5), tip[1] - 34], tip];
+  add(inked('arrow', curve(swing))); const [ax, ay] = swing.at(-2), back = Math.atan2(ay - tip[1], ax - tip[0]), barb = (t) => [tip[0] + 21 * Math.cos(back + t), tip[1] + 21 * Math.sin(back + t)];
+  add(inked('barb', `M${barb(.5)}L${tip}L${barb(-.55)}`));
+  add(inked('circle', curve(ring(btn.cx, btn.cy, Math.min(btn.w / 2 + 28, W / 2 - 9), btn.h / 2 + 18, -24, -1))));
+  const hx = (x) => hb.x + x / 100 * hb.w, hy = (y) => hb.y + y / 100 * hb.h, heart = add(inked('heart', `M${hx(50)} ${hy(34)}C${hx(48)} ${hy(8)} ${hx(14)} ${hy(2)} ${hx(7)} ${hy(30)}C${hx(2)} ${hy(56)} ${hx(32)} ${hy(76)} ${hx(49)} ${hy(97)}C${hx(62)} ${hy(74)} ${hx(98)} ${hy(56)} ${hx(94)} ${hy(26)}C${hx(88)} ${hy(0)} ${hx(56)} ${hy(6)} ${hx(51)} ${hy(37)}`));
+  cue(heart, 1, show(seal));
+
+  /* spread the pieces down the page: each starts when the one before is done, and not before the scroll gets to it */
+  let v = VH * .62; for (const p of P) { p.a = Math.max(v, p.y0 - 60); pace(p); v = p.b; } P.rest = rest;
+  HELLO.piece = writing('hi', lines($('#hi'))[0], -2 * Math.PI / 180);
+  root.classList.remove('measuring');
+}
+
+/* ---------- scrolling is writing ---------- */
+let V = 0;
+function line() {                                                                            // how far down the page the pen should have written
+  if (scrollY < 2) return P[0].a;
+  return Math.max(scrollY + innerHeight * .62, P.at(-1).b - (root.scrollHeight - innerHeight - 20 - scrollY) * 2.5);
+}
+function write(v) {
+  let now = null, k = 0; for (const p of P) { const t = look(p.T, p.S, v); p.show(t); if (t > 0) { now = p; k = t; } }
+  for (const c of CUES) { const on = v > P[0].a && v >= look(c.p.S, c.p.T, c.k); if (on !== c.on) { c.on = on; c.fn(on); } }
+  const [x, y] = now ? now.at(k) : P.rest; return { x, y, down: !!now && now.kind !== 'move' && k < 1 };
+}
+
+/* ---------- the pen ---------- */
+const TILT0 = 35 - POINTS['pen.png'].angle, pen = { x: 0, y: 0, lift: 1, tilt: 0, pull: 1 };      // turned from the photo's lean to a writing angle of 35 degrees
+function sizePen() {
+  const p = POINTS['pen.png'], s = parseFloat(getComputedStyle(root).getPropertyValue('--pen')) / (p.height / Math.cos(p.angle * Math.PI / 180)) * .985, x = p.tip[0] * s, y = p.tip[1] * s;
+  Object.assign(penImg.style, { width: `${p.width * s}px`, left: `${-x}px`, top: `${-y}px`, transformOrigin: `${x}px ${y}px` });
+}
+function movePen(goal, f) {                                                                  // f is this frame's length in 60ths of a second
+  const far = Math.hypot(goal.x - pen.x, goal.y - pen.y); if (goal.kind !== pen.kind) { pen.kind = goal.kind; if (far > 90) pen.pull = .16; } pen.pull += (1 - pen.pull) * (1 - .9 ** f);
+  const k = goal.down && pen.pull > .6 ? 1 : 1 - (1 - .55 * pen.pull) ** f, dx = (goal.x - pen.x) * k; pen.x += dx; pen.y += (goal.y - pen.y) * k;
+  const up = goal.down ? 0 : 1, lean = clamp(-dx / f * .42, -9, 9); pen.lift += (up - pen.lift) * (1 - .7 ** f); pen.tilt += (lean - pen.tilt) * (1 - .88 ** f);
+  const l = pen.lift, moving = far > .15 || Math.abs(up - l) > .004 || Math.abs(lean - pen.tilt) > .02;
+  penBox.style.transform = `translate3d(${pen.x.toFixed(2)}px,${(pen.y - 12 * l - (goal.arc || 0)).toFixed(2)}px,0)`;
+  penImg.style.transform = `rotate(${(TILT0 + pen.tilt).toFixed(2)}deg)`;
+  penBox.style.filter = `drop-shadow(${(3 + 12 * l).toFixed(1)}px ${(4 + 18 * l).toFixed(1)}px ${(2.5 + 9 * l).toFixed(1)}px rgb(22 22 40 / ${(.44 - .22 * l).toFixed(2)}))`;
+  return moving;
+}
+
+/* ---------- the intro: about eight seconds, once ---------- */
+const HELLO = { piece: null }; let act = null;                                               // act: a timed sequence that has the pen (the intro, or a dip in the ink)
+const fly = (a, b, arc = 0) => ({ down: false, show() {}, at(k) { const e = ease(k); return [mix(a[0], b[0], e), mix(a[1], b[1], e)]; }, arc: (k) => arc * Math.sin(Math.PI * k) });
+function intro() {
+  const st = STROKES, go = (s, i) => onPage(s.S.at(i)), draws = (s) => ({ down: true, show: (k) => inkWord(s, k, inkNow), at: (k) => go(s, reach(s, k)) }), hi = HELLO.piece, from = [W + 90, hi.at(0)[1] - 130]; pen.x = from[0]; pen.y = from[1];
+  act = { name: 'intro', i: 0, t: 0, end: ready, steps: [
+    [.7, fly(from, hi.at(0))], [1.1, { down: true, show: (k) => hi.show(k), at: (k) => hi.at(k) }], [.45, fly(hi.at(1), go(st.main, 0), 28)], [3.3, draws(st.main)],
+    [.2, fly(go(st.main, -1), go(st.cross, 0), 28)], [.35, draws(st.cross)], [.18, fly(go(st.cross, -1), go(st.dot, 0), 28)], [.12, draws(st.dot)], [.26, fly(go(st.dot, -1), go(st.swoosh, 0), 28)], [1, draws(st.swoosh)]] };
+}
+function ready() { HELLO.piece.show(1); for (const s of Object.values(STROKES)) inkWord(s, 1, inkNow); root.classList.add('ready'); }
+function perform(dt) {
+  const a = act; a.t += dt / 1000; while (a.i < a.steps.length && a.t >= a.steps[a.i][0]) { a.steps[a.i][1].show(1); a.t -= a.steps[a.i][0]; a.i++; }
+  if (a.i >= a.steps.length) { act = null; a.end(); return null; }
+  const [len, s] = a.steps[a.i], k = a.t / len; s.show(k); const [x, y] = s.at(k); return { x, y, down: s.down, arc: s.arc ? s.arc(k) : 0, kind: a.name };
+}
+function skip() { const a = act; act = null; if (a) { a.steps.forEach(([, s]) => s.show(1)); a.end(); } }
+
+/* ---------- the loop: runs only while something is moving ---------- */
+let frameId = 0, last = 0, hand = null;                                                      // hand: where the visitor's pointer is, while it is over the hero's paper
+const wake = () => { if (!frameId && !STILL && P.length) frameId = requestAnimationFrame(frame); };
+function frame(now) {
+  frameId = 0; const dt = now - last > 100 ? 16.7 : Math.max(1, now - last), f = dt / 16.667; last = now;
+  const goal = line(), off = goal - V; V = Math.abs(off) < .4 ? goal : V + off * (1 - .78 ** f);
+  const written = write(V); written.kind = 'page'; const played = act && perform(dt), moving = movePen(played || hand || written, f);
+  if (moving || act || V !== goal) wake();
+}
+
+/* ---------- drawing on the hero ---------- */
+const art = doodle.getContext('2d'), scribbles = []; let stroke = null;
+function sizeDoodle() {
+  const b = box(hero), dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(b.w * dpr), h = Math.round(b.h * dpr); if (doodle.width === w && doodle.height === h) return;
+  doodle.width = w; doodle.height = h; for (const s of scribbles) trace(s, 1);
+}
+function trace(s, from) {                                                                    // points are kept from the middle of the hero, so they stay put when it is resized
+  const dpr = Math.min(devicePixelRatio || 1, 2); art.setTransform(dpr, 0, 0, dpr, doodle.width / 2, 0); art.fillStyle = art.strokeStyle = s.ink; nibLine(art, s.S, 8, from, s.S.length - 1, 1.5);
+}
+function dab(e) {                                                                            // follow the pointer in soft curves, about one step every two pixels
+  const s = stroke, p = [e.pageX - W / 2, e.pageY], q = s.raw.at(-1); if (q && gap(p, q) < 2) return; s.raw.push(p); if (!q) { s.S.push(p); return; }
+  const a = s.S.at(-1), b = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], n = Math.max(1, Math.ceil(gap(a, b) / 2)), from = s.S.length;
+  for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; s.S.push([u * u * a[0] + 2 * u * t * q[0] + t * t * b[0], u * u * a[1] + 2 * u * t * q[1] + t * t * b[1]]); } trace(s, from);
+}
+const free = (e) => e.pointerType !== 'touch' && !e.target.closest('a, button') && !act && scrollY < innerHeight * .3;
+const letGo = () => { if (hand && !stroke) { hand = null; hero.classList.remove('follow'); wake(); } };
+hero.addEventListener('pointermove', (e) => {
+  if (!stroke && (!free(e) || (e.movementX === 0 && e.movementY === 0))) return letGo();
+  if (stroke) for (const c of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) dab(c);
+  hand = { x: e.pageX, y: e.pageY, down: !!stroke, kind: 'hand' }; if (!STILL) hero.classList.add('follow'); wake();
+});
+hero.addEventListener('pointerdown', (e) => {
+  if (e.button || !free(e) || e.target.closest('h1, p')) return; e.preventDefault(); hero.setPointerCapture(e.pointerId);
+  stroke = { ink: inkNow, S: [], raw: [] }; scribbles.push(stroke); dab(e); hand = { x: e.pageX, y: e.pageY, down: true, kind: 'hand' }; wake();
+});
+for (const t of ['pointerup', 'pointercancel']) hero.addEventListener(t, () => { if (!stroke) return; if (stroke.S.length < 2) scribbles.pop(); stroke = null; clear.hidden = !scribbles.length; if (hand) hand.down = false; wake(); });
+hero.addEventListener('pointerleave', letGo);
+clear.addEventListener('click', () => { scribbles.length = 0; art.setTransform(1, 0, 0, 1, 0, 0); art.clearRect(0, 0, doodle.width, doodle.height); clear.hidden = true; bottle.focus({ preventScroll: true }); });
+
+/* ---------- the ink bottle ---------- */
+const WATER = 128 / 600;                                                                     // how far down the photo the ink's surface is
+function setInk(i) {
+  inkAt = i % INKS.length; inkNow = INKS[inkAt].hex; root.style.setProperty('--color-ink-now', inkNow);
+  bottle.setAttribute('aria-label', `Ink bottle, ${INKS[inkAt].name}. Dip the pen to change the colour`); try { localStorage.setItem('ink', inkAt); } catch {}
+}
+const lip = (() => {                                                                         // a second copy of the bottle's front goes over the pen, so the nib sinks into the ink
+  const m = POINTS['bottle.png'].mouth, n = make('div', 'lip'), g = $('.glass', bottle).cloneNode(true); g.removeAttribute('style'); g.querySelector('i').remove(); g.style.transform = 'none'; n.hidden = true; n.style.setProperty('--waterline', `${WATER * 100}%`);
+  n.append(g); n.insertAdjacentHTML('beforeend', `<svg class="rings" viewBox="0 0 485 600"><clipPath id="opening"><ellipse style="opacity:1;stroke:none" cx="${m.cx}" cy="${m.cy}" rx="${m.rx}" ry="${m.ry}"/></clipPath><g clip-path="url(#opening)">${`<ellipse cx="${m.cx}" cy="${WATER * 600}" rx="96" ry="40"/>`.repeat(3)}</g></svg>`);
+  Object.assign($('#mouth').style, { left: `${m.cx / 485 * 100}%`, top: `${WATER * 100}%` }); $('.desk').append(n); return n;
+})();
+const drop = make('i', 'drop'); $('.desk').append(drop);
+const ripple = () => $$('g ellipse', lip).forEach((n, i) => n.animate([{ transform: 'scale(.12)', opacity: 0 }, { opacity: .85, offset: .2 }, { transform: 'scale(1)', opacity: 0 }], { duration: 760, delay: i * 130, easing: 'cubic-bezier(.2, .6, .4, 1)' }));
+function dip() {
+  if (act && act.name === 'dip') return; if (STILL) return setInk(inkAt + 1); if (act) skip(); letGo();
+  const g = $('.bottle .glass'), b = bottle.getBoundingClientRect(), m = box($('#mouth')), k = b.width / 485, above = [m.x + 4, m.y - 66], under = [m.x, m.y + 34 * k]; Object.assign(lip.style, { left: `${b.left + scrollX}px`, top: `${b.top + scrollY}px`, width: `${b.width}px` }); $('.glass', lip).style.filter = 'none'; lip.hidden = false;
+  let wet = false, fell = false; const change = () => { if (!wet) { wet = true; setInk(inkAt + 1); } }, stay = (p, down, fn) => ({ down, show: fn, at: () => p });
+  const line = (a, c, fn = () => {}) => ({ down: true, show: fn, at: (t) => [mix(a[0], c[0], ease(t)), mix(a[1], c[1], ease(t))] });
+  act = { name: 'dip', i: 0, t: 0, y: scrollY, end() { change(); lip.hidden = true; }, steps: [
+    [.55, fly([pen.x, pen.y], above, 26)], [.26, line(above, under, (t) => { if (t >= 1) ripple(); })], [.24, stay(under, true, change)], [.36, line(under, above)],
+    [.5, stay(above, true, () => { if (fell) return; fell = true; drop.style.left = `${above[0] - 3}px`; drop.style.top = `${above[1]}px`; const y = m.y - above[1];
+      drop.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1)', opacity: 1, offset: .3, easing: 'cubic-bezier(.5, 0, 1, .7)' }, { transform: `translateY(${y}px) scale(.8, 1.2)`, opacity: 1 }], { duration: 420 }).onfinish = ripple; })], [.4, stay(above, false, () => {})]] };
+  wake();
+}
+bottle.addEventListener('click', dip);
+
+/* ---------- the hail drawing, live for people with a mouse ----------
+   A solar panel on two posts. The higher the pointer, the steeper it leans: on a flat panel the hail lands square on, with wide rings and high bounces, and off a steep one it glances.
+   Worked out in three dimensions (x and y along the ground, z up), then drawn as seen from 30 degrees above, in a 400 x 320 box. */
+const HAIL = {
+  half: [58, 36], under: 5, over: 8, axle: 42,           // half the panel's width and length, its two faces above the axle, the axle above the ground
+  cells: [6, 4], frame: 4.5, gap: 2.4,                   // cells across and down, the border round them, the space between them
+  rest: 26, flat: 8, steep: 60, low: 250, high: 80,      // tilts in degrees, and the pointer heights that give the flat one and the steep one
+  bounce: .45, pull: .012,                               // how much of a blow the glass gives back, and gravity
+  falling: [[0, 0, 127, 7, 26], [-34, 10, 120, 4.2, 16], [28, -10, 111, 3.6, 13], [56, -14, 116, 5.4, 20], [60, -40, 83, 3.4, 12], [38, 10, 163, 3, 11]],   // x, y, z, radius, length of the trail
+  struck: [[-30, -12, 5, 35], [12, 14, 3.8, 27], [40, -10, 5.8, 42]]                                                                                        // where on the glass, radius, how long since it hit
+};
+function hail(photo) {
+  const H = HAIL, size = 1.42, see = (x, y, z) => [209.04 + size * .70711 * (x - y), 231.93 + size * (.35355 * (x + y) - .86603 * z)];
+  const tag = (name, cls, to) => { const n = document.createElementNS('http://www.w3.org/2000/svg', name); if (cls) n.setAttribute('class', cls); to.append(n); return n; };
+  const svg = tag('svg', 'hail', photo); svg.setAttribute('viewBox', '0 0 400 320'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', $('img', photo).alt); photo.classList.add('live');
+  const draw = (el, ...runs) => el.setAttribute('d', runs.map(([Q, shut]) => `M${Q.map((q) => q.map((v) => v.toFixed(2)).join(' ')).join('L')}${shut ? 'Z' : ''}`).join(''));
+  const solid = () => { const g = tag('g', '', svg); return { g, skin: tag('path', '', g), edge: tag('path', 'low', g) }; };   // an outline filled with paper, so nearer things cover farther ones, and one pale line inside it
+
+  /* a rounded rectangle as points with the way each one faces; the stretch of it that faces the viewer; the outline round a set of points */
+  const slab = (x0, y0, x1, y1, r, n = 5) => [0, 1, 2, 3].flatMap((q) => Array.from({ length: n + 1 }, (_, i) => { const a = (q + i / n) * Math.PI / 2, nx = Math.cos(a), ny = Math.sin(a); return { x: (q % 3 ? x0 + r : x1 - r) + r * nx, y: (q < 2 ? y1 - r : y0 + r) + r * ny, nx, ny }; }));
+  const facing = (R, sees) => { const n = R.length, out = []; let i = R.findIndex((q, j) => sees(q) && !sees(R[(j + n - 1) % n])); while (out.length < n && sees(R[i % n])) out.push(R[i++ % n]); return out; };
+  const around = (Q) => { const s = [...Q].sort((a, b) => a[0] - b[0] || a[1] - b[1]), side = (R) => { const h = []; for (const p of R) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (p[1] - h.at(-2)[1]) <= (h.at(-1)[1] - h.at(-2)[1]) * (p[0] - h.at(-2)[0])) h.pop(); h.push(p); } return h.slice(0, -1); }; return [...side(s), ...side(s.reverse())]; };
+  const lump = ([x, y], r, k) => Array.from({ length: 32 }, (_, i) => { const a = i / 16 * Math.PI, q = r * (1 + .05 * Math.sin(3 * a + k) + .035 * Math.sin(5 * a + 2.3 * k)); return [x + q * Math.cos(a), y + q * Math.sin(a)]; });
+  const stone = (s, at, r, k) => { draw(s.skin, [lump(at, r * size, k), 1]); draw(s.edge, [lump(at, r * size * .6, k).slice(17, 26)]); };
+
+  /* what never moves, from the back: the ground, two feet with their posts, the axle */
+  const block = (x0, y0, x1, y1, r, inset, z0, z1) => { const R = slab(x0, y0, x1, y1, r), s = solid(); draw(s.skin, [around([...R.map((q) => see(q.x, q.y, z0)), ...R.map((q) => see(q.x, q.y, z1))]), 1]); draw(s.edge, [facing(slab(x0 + inset, y0 + inset, x1 - inset, y1 - inset, r - inset), (q) => q.nx + q.ny > .01).map((q) => see(q.x, q.y, z1))]); };
+  block(-66, -32, 66, 52, 10, 2.2, -5, 0); for (const x of [-38, 38]) { block(x - 9, -7, x + 9, 7, 3, 1, 0, 1.6); block(x - 3, -3, x + 3, 3, 1.6, .9, 1.6, H.axle); }
+  const disc = (x, r) => Array.from({ length: 20 }, (_, i) => see(x, r * Math.cos(i * Math.PI / 10), H.axle + r * Math.sin(i * Math.PI / 10))), axle = solid(), [w, l] = H.half;
+  draw(axle.skin, [around([...disc(-w - 7, 2.7), ...disc(w + 7, 2.7)]), 1]); draw(axle.edge, [disc(w + 7, 1.5), 1]);
+
+  /* the panel, its cells, the rings and stones of the hail that has hit, and the hail still falling */
+  const panel = solid(), cells = tag('path', 'low', panel.g), rim = slab(-w, -l, w, l, 4), inner = slab(1.4 - w, 1.4 - l, w - 1.4, l - 1.4, 2.6), [nx, ny] = H.cells, cw = (2 * (w - H.frame) + H.gap) / nx, ch = (2 * (l - H.frame) + H.gap) / ny;
+  const grid = Array.from({ length: nx * ny }, (_, i) => { const x = H.frame - w + (i % nx) * cw, y = H.frame - l + Math.floor(i / nx) * ch; return slab(x, y, x + cw - H.gap, y + ch - H.gap, 2.6, 3); });
+  const struck = H.struck.map((q) => [...q, tag('path', 'mid', panel.g)]).map((q, k) => [...q, solid(), k]);
+  const falling = H.falling.map(([x, y, z, r, trail], k) => { const s = solid(), [sx, sy] = see(x, y, z), top = sy - r * size - 5; draw(tag('path', 'mid trail', s.g), [[[sx, top], [sx, top - trail]]]); stone(s, [sx, sy], r, k + 4); return s; });
+
+  function pose(deg) {
+    const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), on = (x, y, h) => see(x, y * c + h * s, H.axle - y * s + h * c), lay = (R, h) => R.map((q) => on(q.x, q.y, h));
+    draw(panel.skin, [around([...lay(rim, H.under), ...lay(rim, H.over)]), 1]); draw(cells, ...grid.map((R) => [lay(R, H.over), 1]));
+    draw(panel.edge, [lay(facing(inner, (q) => .612 * (q.nx + q.ny * c) > .5 * q.ny * s), H.over)]);
+    for (const [x, y, r, since, ring, el, k] of struck) {
+      const wide = r * (.5 + 1.5 * c * c), h = H.over + r, y0 = y * c + h * s, z0 = H.axle - y * s + h * c, vy = s * c * (1 + H.bounce), vz = H.bounce * c * c - s * s;   // the squarer the blow, the wider its ring and the higher the bounce
+      const t = Math.min(since, (vz + Math.sqrt(vz * vz + 2 * H.pull * Math.max(0, z0 - r))) / H.pull);
+      draw(ring, [Array.from({ length: 28 }, (_, i) => on(x + wide * Math.cos(i * Math.PI / 14), y + wide * Math.sin(i * Math.PI / 14), H.over)), 1]); stone(el, see(x, y0 + vy * t, z0 + vz * t - H.pull * t * t / 2), r, k);
+    }
+  }
+
+  /* the panel swings to a new tilt like something with weight, and the loop stops once it is there */
+  let lean = H.rest, speed = 0, goal = H.rest, id = 0, then = 0;
+  const swing = (now) => {
+    const dt = clamp((now - then) / 1000, .001, .04) / 4; then = now; for (let i = 0; i < 4; i++) { speed += (100 * (goal - lean) - 18 * speed) * dt; lean += speed * dt; }
+    const there = Math.abs(goal - lean) < .03 && Math.abs(speed) < .1; if (there) { lean = goal; speed = 0; } pose(lean); id = there ? 0 : requestAnimationFrame(swing);
+  };
+  const tip = (deg, held) => { goal = deg; panel.skin.classList.toggle('bright', held); falling[0].skin.classList.toggle('bright', !held); if (!id) { then = performance.now(); id = requestAnimationFrame(swing); } };
+  photo.addEventListener('pointermove', (e) => { const y = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()).y; tip(mix(H.flat, H.steep, clamp((H.low - y) / (H.low - H.high))), true); });
+  photo.addEventListener('pointerleave', () => tip(H.rest, false));
+  pose(lean); falling[0].skin.classList.add('bright');
+}
+
+/* ---------- start ---------- */
+function layout() { sizePen(); build(); V = line(); if (STILL) { P.forEach((p) => p.show(1)); CUES.forEach((c) => c.fn(true)); ready(); } else { write(V); wake(); } }
+async function start() {
+  try { setInk((Number(localStorage.getItem('ink')) || 0) % INKS.length); } catch { setInk(0); }
+  fill(); if (HOVER && !STILL) $$('[data-figure="stow"]').forEach(hail);
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));                              // the letters have to be measured in their own fonts; give up waiting after three seconds
+  await Promise.race([Promise.all([document.fonts.load('600 40px Caveat'), document.fonts.load('400 40px "Instrument Serif"'), document.fonts.load('italic 400 40px "Instrument Serif"'), document.fonts.load('400 17px Satoshi'), penImg.decode().catch(() => {})]).then(() => document.fonts.ready), wait(3000)]).catch(() => {});
+  layout();
+  let t = 0; const again = () => { clearTimeout(t); t = setTimeout(() => { if (act) skip(); layout(); }, 150); };
+  let size = [W, box($('#main')).h]; new ResizeObserver(() => { const now = [root.clientWidth, box($('#main')).h]; if (Math.abs(now[0] - size[0]) > 1 || Math.abs(now[1] - size[1]) > 2) { size = now; again(); } }).observe($('#main'));
+  if (STILL) return;
+  penBox.hidden = false; if (scrollY > 2) { ready(); [pen.x, pen.y] = P.rest; } else intro(); wake();
+}
+addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', scrollY > 24); if (act && scrollY > 2 && (act.name === 'intro' || Math.abs(scrollY - act.y) > 60)) skip(); letGo(); wake();
+}, { passive: true });
+nav.classList.toggle('scrolled', scrollY > 24);
+start().catch((e) => { console.error(e); root.classList.remove('js'); });                    // if anything breaks, show the page as plain text and pictures
+</script>
+</body>
+</html>
