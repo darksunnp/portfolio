@@ -17,7 +17,7 @@
   --color-paper: #f6f2e9; --color-dot: #d8d0bf; --color-print: #fffdf8; --color-tape: #e6dab4;
   --color-ink: #1b2560; --color-ink-now: #1b2560; --color-text: #16161a; --color-muted: #6c675d; --color-accent: #ff5a36; --color-wax-shade: #5f0a10; --color-wax-light: #e9857c;
   --color-rule: color-mix(in srgb, var(--color-ink) 24%, transparent); --color-focus: #2343c4;
-  --color-plate: #f3ecdc; --color-line-mid: #6d718f; --color-line-low: #aeacb4;   /* the hail drawing */
+  --color-plate: #f3ecdc; --color-line-mid: #6d718f; --color-line-low: #aeacb4;   /* the hail drawing */ --color-lamp-off: #111;   /* the SOS-HelP app */
   /* type */
   --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
@@ -167,6 +167,7 @@ h2 { margin-top: var(--s-4); font: 600 clamp(46px, 5.6vw, 80px)/1.04 var(--font-
 .second img { width: 100%; height: auto; }
 .hail { position: absolute; left: 8.333%; top: -6.667%; width: 83.333%; fill: var(--color-plate); stroke: var(--color-ink); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 .hail path { transition: stroke 200ms var(--ease); } .hail .low { fill: none; stroke: var(--color-line-low); } .hail .mid { fill: none; stroke: var(--color-line-mid); } .hail .trail { stroke-dasharray: 1 2.8; } .hail .bright { stroke: var(--color-accent); }
+.patch { position: absolute; left: 20%; top: 56%; width: 60%; height: 40.4%; background: var(--color-lamp-off); opacity: 0; }
 .photo.live { overflow: hidden; background: var(--color-plate); }
 .photo.live > img { visibility: hidden; }
 .card h3 { margin-top: var(--s-4); padding-left: var(--s-1); color: var(--color-ink); font: 600 36px/1 var(--font-hand); }
@@ -262,7 +263,7 @@ h2 { margin-top: var(--s-4); font: 600 clamp(46px, 5.6vw, 80px)/1.04 var(--font-
     <p class="kicker fade">Selected work</p>
     <h2 class="written">Things I’ve made.</h2>
     <div class="cards" id="cards"></div>
-    <noscript><p>Radar Speed Gun and WhatIGit are on <a href="https://github.com/darksunnp">GitHub</a>. AIYGO, a youth AI organisation, is at <a href="https://aiygo.org/">aiygo.org</a>.</p></noscript>
+    <noscript><p>Radar Speed Gun, WhatIGit and SOS-HelP are on <a href="https://github.com/darksunnp">GitHub</a>.</p></noscript>
   </div></section>
 
   <section class="section contact" id="contact"><div class="wrap">
@@ -309,14 +310,14 @@ const STEPS = [
 /* To swap a project: drop a 16:10 picture into assets/work/, then change its name, link, line and image here.
    link: 'none' makes a card that cannot be clicked. demo: true adds a small "demo" label.
    alt describes the picture for people who cannot see it. second is an optional smaller print on the corner.
-   figure: 'stow' draws the live hail picture over the image, so take that out if you change the last project. */
+   figure: 'stow' draws the live hail picture over the image, and figure: 'sos' blinks the lamp in the SOS-HelP picture. Take these out if you change those projects. */
 const WORK = [
   { id: 'radar', name: 'Radar Speed Gun', link: 'https://github.com/darksunnp/doppler_speed_detector', line: 'A microwave Doppler radar gun, designed to clock cricket bowling speeds.',
     image: 'assets/work/radar.jpg', alt: '3D model of the radar gun, open at the back to show its electronics', second: 'assets/work/radar-circuit.jpg', secondAlt: 'Its circuit diagram', demo: false },
   { id: 'whatigit', name: 'WhatIGit', link: 'https://github.com/darksunnp/WhatIGit', line: 'A command-line tool that sums up your Git activity for the week.',
     image: 'assets/work/whatigit.jpg', alt: 'WhatIGit running in a terminal, with a bar for each day’s commits', demo: false },
-  { id: 'aiygo', name: 'AIYGO', link: 'https://aiygo.org/', line: 'A youth AI organisation where I’m Senior Chair.',
-    image: 'assets/work/aiygo.svg', alt: 'The AIYGO logo', second: 'assets/work/aiygo-site.jpg', secondAlt: 'The AIYGO website', demo: false },
+  { id: 'sos-help', name: 'SOS-HelP', link: 'https://github.com/darksunnp/SOS-HelP', line: 'A web app that flashes your message in Morse code, even with no signal.',
+    image: 'assets/work/sos-help.jpg', alt: 'The SOS-HelP app with SOS typed in and its lamp lit', figure: 'sos', demo: false },
   { id: 'hailstorm', name: 'Hail Storm Risk Model', link: 'none', line: 'Modelling hail damage to solar panels, from storm to expected loss.',
     image: 'assets/work/hailstorm.svg', alt: 'Line drawing of a solar panel under falling hail', figure: 'stow', demo: false }
 ];
@@ -777,11 +778,24 @@ function hail(photo) {
   pose(lean); falling[0].skin.classList.add('bright');
 }
 
+/* ---------- the lamp in the SOS-HelP picture ----------
+   The photo shows it lit; a dark patch over it comes and goes to signal SOS. Once when the picture is first in full view, and again on hover or focus.
+   One unit is 240 ms, the app's own slowest speed: about two flashes a second. Keep it at 200 or more, since over three a second can trigger seizures. */
+function signal(photo) {
+  const patch = make('span', 'patch'), unit = 240, dark = [[0, 3]]; let t = 3, playing = null, seen = false; photo.append(patch);
+  for (const letter of ['...', '---', '...']) { for (const m of letter) { t += m === '.' ? 1 : 3; dark.push([t, 1]); t += 1; } dark.at(-1)[1] = 3; t += 2; }
+  const frames = dark.flatMap(([from, long]) => [{ opacity: 1, offset: from / t, easing: 'step-end' }, { opacity: 0, offset: Math.min(1, (from + long) / t), easing: 'step-end' }]);
+  const stop = () => { playing?.cancel(); playing = null; }, play = () => { stop(); playing = patch.animate(frames, t * unit); }, card = photo.closest('.print');
+  card.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') play(); }); card.addEventListener('focus', () => { if (card.matches(':focus-visible')) play(); });
+  for (const e of ['pointerleave', 'blur']) card.addEventListener(e, stop);
+  new IntersectionObserver(([e]) => { if (e.intersectionRatio < .5) stop(); else if (e.intersectionRatio >= .95 && !seen) { seen = true; play(); } }, { threshold: [.5, .95] }).observe(photo);
+}
+
 /* ---------- start ---------- */
 function layout() { sizePen(); build(); V = line(); if (STILL) { P.forEach((p) => p.show(1)); CUES.forEach((c) => c.fn(true)); ready(); } else { write(V); wake(); } }
 async function start() {
   try { setInk((Number(localStorage.getItem('ink')) || 0) % INKS.length); } catch { setInk(0); }
-  fill(); if (HOVER && !STILL) $$('[data-figure="stow"]').forEach(hail);
+  fill(); if (HOVER && !STILL) $$('[data-figure="stow"]').forEach(hail); if (!STILL) $$('[data-figure="sos"]').forEach(signal);
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));                              // the letters have to be measured in their own fonts; give up waiting after three seconds
   await Promise.race([Promise.all([document.fonts.load('600 40px Caveat'), document.fonts.load('400 40px "Instrument Serif"'), document.fonts.load('italic 400 40px "Instrument Serif"'), document.fonts.load('400 17px Satoshi'), penImg.decode().catch(() => {})]).then(() => document.fonts.ready), wait(3000)]).catch(() => {});
   layout();
